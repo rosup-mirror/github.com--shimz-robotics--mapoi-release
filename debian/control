@@ -1,0 +1,12 @@
+Source: ros-lyrical-mapoi-server
+Section: misc
+Priority: optional
+Maintainer: "Shunsuke Kimura" <kimura.shunsuke@shimz.co.jp>
+Build-Depends: debhelper (>= 9.0.0), ros-lyrical-ament-cmake, ros-lyrical-ament-cmake-auto, ros-lyrical-ament-cmake-gtest <!nocheck>, ros-lyrical-ament-cmake-pytest <!nocheck>, ros-lyrical-ament-index-cpp, ros-lyrical-ament-lint-auto <!nocheck>, ros-lyrical-ament-lint-common <!nocheck>, ros-lyrical-geometry-msgs, ros-lyrical-launch-testing <!nocheck>, ros-lyrical-launch-testing-ament-cmake <!nocheck>, ros-lyrical-launch-testing-ros <!nocheck>, ros-lyrical-mapoi-interfaces, ros-lyrical-nav2-msgs, ros-lyrical-rclcpp, ros-lyrical-rclcpp-action, ros-lyrical-ros-gz-interfaces, ros-lyrical-std-msgs, ros-lyrical-std-srvs, ros-lyrical-tf2, ros-lyrical-tf2-geometry-msgs, ros-lyrical-tf2-ros, ros-lyrical-visualization-msgs, ros-lyrical-yaml-cpp-vendor, ros-lyrical-ros-workspace
+Homepage: https://index.ros.org/p/mapoi_server/#lyrical
+Standards-Version: 3.9.2
+
+Package: ros-lyrical-mapoi-server
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, ros-lyrical-ament-cmake-auto, ros-lyrical-ament-index-cpp, ros-lyrical-geometry-msgs, ros-lyrical-mapoi-interfaces, ros-lyrical-nav2-msgs, ros-lyrical-rclcpp, ros-lyrical-rclcpp-action, ros-lyrical-ros-gz-bridge, ros-lyrical-ros-gz-interfaces, ros-lyrical-std-msgs, ros-lyrical-std-srvs, ros-lyrical-tf2, ros-lyrical-tf2-geometry-msgs, ros-lyrical-tf2-ros, ros-lyrical-visualization-msgs, ros-lyrical-yaml-cpp-vendor, ros-lyrical-ros-workspace
+Description: map and poi server

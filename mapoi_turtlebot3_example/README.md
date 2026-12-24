@@ -5,26 +5,36 @@
 A sample package for trying out mapoi in the TurtleBot3 simulation environment.
 You can walk through the whole flow, from building a map with SLAM to autonomous navigation using Navigation2.
 
-## Installing dependencies
+## Installation
 
-Using rosdep:
+Install via apt (Humble / Jazzy). The TurtleBot3 simulation, Navigation2, and the mapoi core packages come along as dependencies:
+
+```sh
+sudo apt install ros-$ROS_DISTRO-mapoi-turtlebot3-example
+```
+
+> Not yet available via apt for Humble on arm64 (upstream `turtlebot3` binaries are missing there). In that case, build from source ([CONTRIBUTING.md](../CONTRIBUTING.md#development-setup)) or use [Docker](../docs/docker.md).
+
+On **Lyrical (Ubuntu 26.04, amd64)**, [run the Docker image](../docs/docker.md#lyrical-gz-sim) or [build from source](../CONTRIBUTING.md#development-setup). The bundled maps only need `turtlebot3_gazebo` and `turtlebot3_navigation2` from TurtleBot3. The following steps assume you have sourced ROS 2 and cloned mapoi under `src/`.
 
 ```sh
 # cd path/to/your_ws/
 rosdep install --from-paths src --ignore-src -r -y
-```
-
-Installing manually:
-
-```sh
-sudo apt install -y \
-  ros-${ROS_DISTRO}-turtlebot3-simulations \
-  ros-${ROS_DISTRO}-turtlebot3-cartographer \
-  ros-${ROS_DISTRO}-turtlebot3-navigation2 \
-  ros-${ROS_DISTRO}-mouse-teleop
+colcon build --symlink-install
+source install/setup.bash
 ```
 
 ## Quick start
+
+The default world uses the [bundled ground plane and sun](./gazebo_models/README.md). After installation, you can run the demo without a network connection or a prefilled Gazebo cache.
+
+The Web UI opens while Nav2 is starting. Wait for navigation to become available before sending a goal. The demo starts its navigation bridge when the Nav2 lifecycle manager reports that its nodes are active.
+
+If you restart the Web UI separately, it may briefly infer availability from subscriber counts until the first status message arrives. For scripts, wait for `navigation.backend_status.backend_ready` to be true in `/api/nav/status`.
+
+The launch file selects `param/$ROS_DISTRO/burger.yaml` from the installed package. For Jazzy and Lyrical, CMake installs [the same configuration](./param/jazzy/burger.yaml). Rebuild after editing it, or pass `params_file:=/absolute/path/to/your.yaml` to override the defaults.
+
+In the Jazzy and Lyrical Gazebo demos, the Burger publishes `/scan` at 5 Hz. The collision monitor allows 0.3 seconds between scans to accommodate small timing variations and stops the robot if the scans go stale. This setting applies only to the demo.
 
 ```sh
 export TURTLEBOT3_MODEL=burger
@@ -87,11 +97,19 @@ Individual control is also possible:
 | arg | default | effect |
 |---|---|---|
 | `rviz` | `true` | Whether to launch RViz2 |
-| `gazebo_gui` | `true` | Whether to launch the simulator GUI. Even with `false`, the server (Humble: `gzserver` / Jazzy: `gz sim -s`) still starts and physics simulation still runs |
+| `gazebo_gui` | `true` | Whether to launch the simulator GUI. The server still runs with `false` (`gzserver` on Humble, `gz sim -s` on Jazzy and Lyrical) |
 
-`gazebo_gui` works on both Humble (Gazebo Classic) and Jazzy (gz-sim). `turtlebot3_navigation.launch.yaml` selects between distro-specific wrappers (`gazebo_headless_aware.launch.yaml` / `gz_sim_headless_aware.launch.yaml`) based on `ROS_DISTRO`. `rviz:=false` works regardless of distro.
+`turtlebot3_navigation.launch.yaml` selects the Gazebo Classic wrapper on Humble and the gz-sim wrapper on Jazzy and Lyrical based on `ROS_DISTRO`. `rviz:=false` works on all three.
+
+### Stopping the demo
+
+Press Ctrl+C in the launch terminal. Closing just the Gazebo window leaves the simulator running. Humble and Jazzy run Nav2 nodes in separate processes. Lyrical uses a container for Nav2 and asks its lifecycle manager to shut down while Gazebo still publishes the simulation clock. RViz shares the demo's private lifecycle service name. If the simulator itself crashes, launch stops the demo, but it may have to force Nav2 to exit because the clock has stopped.
+
+On Lyrical, the demo keeps the selected Fast DDS or Cyclone DDS middleware library loaded in RViz until it exits. This avoids an intermittent crash during library unloading (see [ros2/rmw_implementation#301](https://github.com/ros2/rmw_implementation/issues/301)). The workaround only sets `LD_PRELOAD` for RViz and leaves an existing value untouched.
 
 ## Building a map (SLAM)
+
+These optional steps require `turtlebot3_cartographer` and `turtlebot3_teleop`. The Lyrical demo omits the `turtlebot3` metapackage because some Cartographer dependencies are unavailable as binaries. Use the bundled maps on Lyrical or run these steps in a Humble or Jazzy environment with both packages installed.
 
 ### 1. Launch the simulator
 
@@ -110,10 +128,11 @@ ros2 launch turtlebot3_cartographer cartographer.launch.py use_sim_time:=True
 ### 3. Drive the robot
 
 ```sh
-ros2 run mouse_teleop mouse_teleop --ros-args -r /mouse_vel:=/cmd_vel
+export TURTLEBOT3_MODEL=burger
+ros2 run turtlebot3_teleop teleop_keyboard
 ```
 
-Drive the robot with the mouse around the whole environment to complete the map.
+Drive the robot with the keyboard (in the terminal running `teleop_keyboard`) around the whole environment to complete the map.
 
 ### 4. Save the map
 
@@ -236,11 +255,11 @@ Two samples are included, together covering every combination of POI placement +
 
 | POI | tags | `tolerance` (xy / yaw) | Role |
 | --- | --- | --- | --- |
-| `start` | `waypoint` | 0.50 / 0.785 | First in the POI list = default initial pose (#144); starting point for all routes; matches the Gazebo spawn position (-2.0, -0.5) |
-| `basic_waypoint` | `waypoint` | 0.35 / 0.785 | A southern relay point for `tutorial_01` / `02` / `tour_full` (a pure waypoint) |
-| `pause_waypoint` | `waypoint`, `pause`, `capture_trigger` | 0.30 / 3.14 | The `pause` POI for `tutorial_03` / `tour_full`; when the demo subscriber is running, `camera_node` mocks a capture while paused |
-| `goal` | `waypoint` | 0.40 / **0.10** | The end point of `tutorial_01` / `02` / `tour_full` (**strict yaw**) |
-| `audio_landmark` | `landmark`, `audio_info` | 0.35 / 0.785 | Listed in `route.landmarks` for `tutorial_02` / `tour_full`; when the demo subscriber is running, `audio_guide_node` fires on `EVENT_ENTER` |
+| `start` | `waypoint` | 0.30 / 2.0944 | First in the POI list = default initial pose (#144); starting point for all routes; matches the Gazebo spawn position (-2.0, -0.5) |
+| `basic_waypoint` | `waypoint` | 0.30 / 3.1416 | A southern relay point for `tutorial_01` / `02` / `tour_full` (a pure waypoint) |
+| `pause_waypoint` | `waypoint`, `pause`, `capture_trigger` | 0.30 / 1.5708 | The `pause` POI for `tutorial_03` / `tour_full`; when the demo subscriber is running, `camera_node` mocks a capture while paused |
+| `goal` | `waypoint` | 0.30 / **0.10** | The end point of `tutorial_01` / `02` / `tour_full` (**strict yaw**) |
+| `audio_landmark` | `landmark`, `audio_info` | 0.35 / 0.7854 | Listed in `route.landmarks` for `tutorial_02` / `tour_full`; when the demo subscriber is running, `audio_guide_node` fires on `EVENT_ENTER` |
 
 > **NOTE**: `tutorial_01_basic` / `tutorial_03_pause` omit `route.landmarks`, so they also double as an implicit demo that the yaml schema works correctly when `landmarks` is omitted.
 

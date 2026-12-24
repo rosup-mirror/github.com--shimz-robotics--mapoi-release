@@ -2,7 +2,15 @@
 
 > Japanese version: [integration.ja.md](./integration.ja.md)
 
-For now, clone this repository and build it with colcon. **Distribution via apt/rosdep is planned** ([#20](https://github.com/shimz-robotics/mapoi/issues/20)).
+The core packages are distributed via apt/rosdep for both Humble and Jazzy. With ROS 2 sourced (`echo $ROS_DISTRO` prints `humble` or `jazzy`; if empty, `source /opt/ros/<distro>/setup.bash` first), install the metapackage to get everything (server, interfaces, RViz2 plugins, Web UI):
+
+```sh
+sudo apt install ros-$ROS_DISTRO-mapoi
+```
+
+If you don't need the RViz2 GUI or Web UI, `ros-$ROS_DISTRO-mapoi-server` alone is enough (`mapoi_interfaces` comes along as a dependency).
+
+Building from source with colcon is also supported — see [CONTRIBUTING.md](../CONTRIBUTING.md#development-setup).
 
 See [docs/architecture.md](./architecture.md) for the big picture of how the packages and nodes fit together.
 
@@ -69,7 +77,7 @@ For an example of launching `mapoi_bringup.launch.yaml` directly from the CLI (i
 
 `mapoi_amcl_localization_bridge` automatically publishes the initial pose to the `/initialpose` topic, using the **first non-landmark POI in the POI list** of `mapoi_config.yaml` as the default (#144 removed the old `initial_pose` system tag and unified the semantics into yaml ordering; #209 split the AMCL adapter out of `mapoi_nav2_bridge`). To pick a POI explicitly, use the `initial_poi_name` argument of the `mapoi/select_map` service. To avoid managing the initial pose twice with AMCL's `set_initial_pose` (Nav2-native self-init), disable it on the AMCL side, and set `first_map_only_` to `False` to enable map switching.
 
-> **Note (distro difference)**: on Humble the AMCL parameter is named `first_map_only_` (with a trailing underscore); on Jazzy it is `first_map_only`. See `mapoi_turtlebot3_example/param/humble/burger.yaml` and `mapoi_turtlebot3_example/param/jazzy/burger.yaml` for working examples of each.
+> On Humble the AMCL parameter is named `first_map_only_` (with a trailing underscore). Jazzy and Lyrical use `first_map_only`. See the [Humble example](../mapoi_turtlebot3_example/param/humble/burger.yaml) and the [Jazzy and Lyrical example](../mapoi_turtlebot3_example/param/jazzy/burger.yaml).
 
 ```yaml
 amcl:

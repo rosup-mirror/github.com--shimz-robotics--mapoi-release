@@ -1,3 +1,34 @@
+## mapoi (lyrical) - 0.6.1-1
+
+The packages in the `mapoi` repository were released into the `lyrical` distro by running `/usr/bin/bloom-release --ros-distro lyrical --track lyrical --override-release-repository-url https://github.com/shimz-robotics/mapoi-release.git --no-pull-request mapoi` on `Thu, 24 Dec 2026 20:25:09 -0000`
+
+These packages were released:
+- `mapoi`
+- `mapoi_interfaces`
+- `mapoi_rviz_plugins`
+- `mapoi_server`
+- `mapoi_webui`
+
+These packages were explicitly ignored:
+- `mapoi_turtlebot3_example`
+
+Version of package(s) in repository `mapoi`:
+
+- upstream repository: https://github.com/shimz-robotics/mapoi.git
+- release repository: unknown
+- rosdistro version: `null`
+- old version: `null`
+- new version: `0.6.1-1`
+
+Versions of tools used:
+
+- bloom version: `0.14.4`
+- catkin_pkg version: `1.1.1`
+- rosdep version: `0.27.0`
+- rosdistro version: `1.1.0`
+- vcstools version: `0.1.42`
+
+
 ## mapoi (jazzy) - 0.6.0-1
 
 The packages in the `mapoi` repository were released into the `jazzy` distro by running `/usr/bin/bloom-release --new-track --ros-distro jazzy --track jazzy --override-release-repository-url https://github.com/shimz-robotics/mapoi-release.git mapoi` on `Wed, 15 Jul 2026 06:18:20 -0000`

@@ -1,0 +1,12 @@
+Source: ros-lyrical-mapoi-webui
+Section: misc
+Priority: optional
+Maintainer: "Shunsuke Kimura" <kimura.shunsuke@shimz.co.jp>
+Build-Depends: debhelper (>= 9.0.0), ros-lyrical-ament-cmake, ros-lyrical-ament-cmake-pytest <!nocheck>, ros-lyrical-ament-cmake-python, ros-lyrical-ament-lint-auto <!nocheck>, ros-lyrical-ament-lint-common <!nocheck>, ros-lyrical-mapoi-interfaces, ros-lyrical-rclpy, ros-lyrical-std-msgs, ros-lyrical-std-srvs, ros-lyrical-tf2-ros, ros-lyrical-ros-workspace
+Homepage: https://index.ros.org/p/mapoi_webui/#lyrical
+Standards-Version: 3.9.2
+
+Package: ros-lyrical-mapoi-webui
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, python3-flask, python3-pil, python3-yaml, ros-lyrical-mapoi-interfaces, ros-lyrical-mapoi-server, ros-lyrical-rclpy, ros-lyrical-std-msgs, ros-lyrical-std-srvs, ros-lyrical-tf2-ros, ros-lyrical-ros-workspace
+Description: Web UI for mapoi - POI editing, navigation, and robot monitoring
